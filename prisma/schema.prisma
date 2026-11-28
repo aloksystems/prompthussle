@@ -1,0 +1,220 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  USER
+  ADMIN
+}
+
+enum SubjectType {
+  BOYS
+  GIRLS
+  COUPLE
+  FAMILY
+  KIDS
+  GENERAL
+}
+
+enum PromptStyle {
+  CINEMATIC
+  TRADITIONAL
+  EDITORIAL
+  FUNNY
+  RETRO
+  MINIMAL
+}
+
+enum PromptStatus {
+  DRAFT
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+enum SubscriptionPlan {
+  PRO_MONTHLY
+  PRO_YEARLY
+}
+
+enum PaymentProvider {
+  RAZORPAY
+  STRIPE
+}
+
+enum SubscriptionStatus {
+  ACTIVE
+  CANCELLED
+  EXPIRED
+}
+
+model User {
+  id            String         @id @default(uuid()) @db.Uuid
+  email         String         @unique
+  emailVerified DateTime?      @map("email_verified")
+  image         String?
+  name          String?
+  avatarUrl     String?        @map("avatar_url")
+  role          UserRole       @default(USER)
+  isPro         Boolean        @default(false) @map("is_pro")
+  proExpiresAt  DateTime?      @map("pro_expires_at")
+  createdAt     DateTime       @default(now()) @map("created_at")
+  accounts      Account[]
+  sessions      Session[]
+  prompts       Prompt[]
+  favourites    Favourite[]
+  copies        Copy[]
+  subscriptions Subscription[]
+  comments      Comment[]
+
+  @@map("users")
+}
+
+model Festival {
+  id            String   @id @default(uuid()) @db.Uuid
+  name          String
+  slug          String   @unique
+  description   String   @db.Text
+  heroImageUrl  String   @map("hero_image_url")
+  sortOrder     Int      @map("sort_order")
+  prompts       Prompt[]
+
+  @@map("festivals")
+}
+
+model Prompt {
+  id               String       @id @default(uuid()) @db.Uuid
+  festivalId       String       @map("festival_id") @db.Uuid
+  title            String
+  slug             String       @unique
+  promptText       String       @map("prompt_text") @db.Text
+  negativePrompt   String?      @map("negative_prompt") @db.Text
+  exampleImageUrl  String       @map("example_image_url")
+  aspectRatio      String       @default("4:5") @map("aspect_ratio")
+  subjectType      SubjectType  @map("subject_type")
+  style            PromptStyle
+  worksBestWith    String[]     @map("works_best_with")
+  isPremium        Boolean      @default(false) @map("is_premium")
+  isFeatured       Boolean      @default(false) @map("is_featured")
+  status           PromptStatus @default(APPROVED)
+  copyCount        Int          @default(0) @map("copy_count")
+  viewCount        Int          @default(0) @map("view_count")
+  authorId         String?      @map("author_id") @db.Uuid
+  createdAt        DateTime     @default(now()) @map("created_at")
+  updatedAt        DateTime     @updatedAt @map("updated_at")
+  festival         Festival     @relation(fields: [festivalId], references: [id], onDelete: Cascade)
+  author           User?        @relation(fields: [authorId], references: [id], onDelete: SetNull)
+  tags             PromptTag[]
+  favourites       Favourite[]
+  copies           Copy[]
+  comments         Comment[]
+
+  @@index([festivalId, status])
+  @@index([status, isFeatured])
+  @@index([createdAt])
+  @@map("prompts")
+}
+
+model PromptTag {
+  promptId String @map("prompt_id") @db.Uuid
+  tag      String
+  prompt   Prompt @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@id([promptId, tag])
+  @@map("prompt_tags")
+}
+
+model Favourite {
+  userId    String   @map("user_id") @db.Uuid
+  promptId  String   @map("prompt_id") @db.Uuid
+  createdAt DateTime @default(now()) @map("created_at")
+  user      User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+  prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+
+  @@id([userId, promptId])
+  @@map("favourites")
+}
+
+model Copy {
+  id        String   @id @default(uuid()) @db.Uuid
+  promptId  String   @map("prompt_id") @db.Uuid
+  userId    String?  @map("user_id") @db.Uuid
+  copiedAt  DateTime @default(now()) @map("copied_at")
+  device    String?
+  prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  user      User?    @relation(fields: [userId], references: [id], onDelete: SetNull)
+
+  @@index([promptId, copiedAt])
+  @@map("copies")
+}
+
+model Comment {
+  id        String   @id @default(uuid()) @db.Uuid
+  promptId  String   @map("prompt_id") @db.Uuid
+  authorId  String?  @map("author_id") @db.Uuid
+  body      String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+  prompt    Prompt   @relation(fields: [promptId], references: [id], onDelete: Cascade)
+  author    User?    @relation(fields: [authorId], references: [id], onDelete: SetNull)
+
+  @@index([promptId, createdAt])
+  @@map("comments")
+}
+
+model Subscription {
+  id        String             @id @default(uuid()) @db.Uuid
+  userId    String             @map("user_id") @db.Uuid
+  plan      SubscriptionPlan
+  amount    Int
+  provider  PaymentProvider
+  paymentId String             @unique @map("payment_id")
+  status    SubscriptionStatus @default(ACTIVE)
+  startedAt DateTime           @default(now()) @map("started_at")
+  expiresAt DateTime           @map("expires_at")
+  user      User               @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("subscriptions")
+}
+
+model Account {
+  id                String  @id @default(cuid())
+  userId            String  @map("user_id") @db.Uuid
+  type              String
+  provider          String
+  providerAccountId String  @map("provider_account_id")
+  refresh_token     String? @db.Text
+  access_token      String? @db.Text
+  expires_at        Int?
+  token_type        String?
+  scope             String?
+  id_token          String? @db.Text
+  session_state     String?
+  user              User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@unique([provider, providerAccountId])
+  @@map("accounts")
+}
+
+model Session {
+  id           String   @id @default(cuid())
+  sessionToken String   @unique @map("session_token")
+  userId       String   @map("user_id") @db.Uuid
+  expires      DateTime
+  user         User     @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("sessions")
+}
+
+model VerificationToken {
+  identifier String
+  token      String   @unique
+  expires    DateTime
+
+  @@unique([identifier, token])
+  @@map("verification_tokens")
+}

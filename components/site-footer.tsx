@@ -21,7 +21,6 @@ export function SiteFooter() {
             <div className="mt-3 grid gap-2">
               <Link href="/explore" className="text-sm text-muted hover:text-primary">All prompts</Link>
               <Link href="/login" className="text-sm text-muted hover:text-primary">Sign in</Link>
-              <Link href="/admin/prompts" className="text-sm text-muted hover:text-primary">Admin moderation</Link>
             </div>
           </div>
         </div>

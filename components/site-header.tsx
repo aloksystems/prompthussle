@@ -53,7 +53,7 @@ export function SiteHeader() {
             <summary className="cursor-pointer list-none text-sm font-medium text-stone-600 hover:text-primary">More festivals <span aria-hidden>⌄</span></summary>
             <div className="absolute right-0 top-8 grid w-64 grid-cols-2 gap-1 rounded-xl border border-border bg-white p-2 shadow-card-hover">
               {festivals.slice(4).map((festival) => (
-                <Link key={festival.slug} href={`/festival/${festival.slug}`} className="rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-rose-50 hover:text-primary">
+                <Link key={festival.slug} href={`/festival/${festival.slug}`} className="rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-[var(--surface-accent)] hover:text-primary">
                   {festival.emoji} {festival.name}
                 </Link>
               ))}
@@ -73,7 +73,7 @@ export function SiteHeader() {
               Sign out
             </button>
           ) : (
-            <Link href="/login" className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-rose-700 sm:block">Sign in</Link>
+            <Link href="/login" className="hidden rounded-full bg-primary px-4 py-2 text-sm font-semibold text-white shadow-sm transition hover:bg-[var(--primary-hover)] sm:block">Sign in</Link>
           )}
           <button className="flex h-10 w-10 items-center justify-center rounded-full lg:hidden" onClick={() => setOpen(!open)} aria-label={open ? "Close menu" : "Open menu"}>
             {open ? <X size={20} /> : <Menu size={20} />}

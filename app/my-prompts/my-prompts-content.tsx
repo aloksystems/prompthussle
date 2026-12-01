@@ -23,7 +23,7 @@ function mapPrompt(prompt: ApiPrompt): DemoPrompt {
     festival: knownFestival ?? {
       ...prompt.festival,
       emoji: "✨",
-      gradient: "linear-gradient(135deg,#E11D48 0%,#F59E0B 100%)",
+      gradient: "linear-gradient(135deg,#B23A2E 0%,#D98E2B 100%)",
     },
   };
 }

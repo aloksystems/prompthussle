@@ -17,8 +17,8 @@ export default async function Home() {
   return (
     <>
       <section className="px-4 pb-10 pt-6 md:px-6 lg:px-8 lg:pt-8">
-        <div className="relative mx-auto max-w-page overflow-hidden rounded-[24px] bg-[#59152a] px-6 py-14 text-white sm:px-10 lg:px-16 lg:py-[76px]">
-          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_0%,rgba(245,158,11,.8),transparent_35%),radial-gradient(ellipse_at_100%_90%,rgba(225,29,72,.9),transparent_48%),linear-gradient(120deg,#5b1727_0%,#a51e39_46%,#f59e0b_115%)]" />
+        <div className="relative mx-auto max-w-page overflow-hidden rounded-[24px] bg-[#431a1c] px-6 py-14 text-white sm:px-10 lg:px-16 lg:py-[76px]">
+          <div className="absolute inset-0 bg-[radial-gradient(ellipse_at_80%_0%,rgba(217,142,43,.78),transparent_35%),radial-gradient(ellipse_at_100%_90%,rgba(178,58,46,.88),transparent_48%),linear-gradient(120deg,#2c1214_0%,#7a2620_45%,#c27526_115%)]" />
           <div className="absolute -right-10 top-4 hidden h-72 w-72 rounded-full border border-white/15 lg:block" />
           <div className="absolute -right-2 top-12 hidden h-56 w-56 rounded-full border border-white/15 lg:block" />
           <div className="relative max-w-[690px]">
@@ -70,7 +70,7 @@ export default async function Home() {
 
       <section className="mx-auto max-w-page px-4 py-10 md:px-6 lg:px-8">
         <div className="mb-5 flex items-end justify-between gap-4">
-          <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-amber-600">Celebrate every moment</p><h2 className="mt-1 font-heading text-2xl font-semibold sm:text-[30px]">Festival collections</h2></div>
+          <div><p className="text-xs font-semibold uppercase tracking-[.16em] text-[var(--accent)]">Celebrate every moment</p><h2 className="mt-1 font-heading text-2xl font-semibold sm:text-[30px]">Festival collections</h2></div>
           <Link href="/explore" className="hidden items-center gap-1 text-sm font-semibold text-primary sm:flex">All festivals <ChevronRight size={16} /></Link>
         </div>
         <div className="grid grid-cols-2 gap-3 sm:grid-cols-3 lg:grid-cols-6">

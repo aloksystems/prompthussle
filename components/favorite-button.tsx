@@ -39,7 +39,7 @@ export function FavoriteButton({ promptId, initial = false, className = "" }: { 
   }
 
   return (
-    <button type="button" onClick={toggle} disabled={busy} aria-label={saved ? "Remove from favourites" : "Save to favourites"} aria-pressed={saved} className={`inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-white transition hover:border-rose-200 hover:text-primary disabled:opacity-50 ${className}`}>
+    <button type="button" onClick={toggle} disabled={busy} aria-label={saved ? "Remove from favourites" : "Save to favourites"} aria-pressed={saved} className={`inline-flex h-11 w-11 items-center justify-center rounded-full border border-border bg-white transition hover:border-[#dfbcb4] hover:text-primary disabled:opacity-50 ${className}`}>
       <Heart size={19} className={saved ? "fill-primary text-primary" : ""} />
     </button>
   );

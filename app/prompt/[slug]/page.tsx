@@ -59,7 +59,8 @@ export default async function PromptPage({ params }: Props) {
       </div>
       <div className="mx-auto grid max-w-page gap-7 px-4 pb-14 pt-5 md:px-6 lg:grid-cols-[minmax(0,1.2fr)_minmax(350px,.8fr)] lg:gap-10 lg:px-8">
         <div>
-          <figure className="overflow-hidden rounded-2xl border border-border bg-white p-2 shadow-card">
+          <div className="grid gap-5 lg:grid-cols-2">
+            <figure className="overflow-hidden rounded-2xl border border-border bg-white p-2 shadow-card">
             <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-stone-100">
               <PromptImage src={prompt.exampleImageUrl} alt={`Example output: ${prompt.title} for ${titleCase(prompt.subjectType)}`} fill priority sizes="(max-width: 1024px) 100vw, 680px" className="object-cover" />
               <div className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-stone-700 backdrop-blur"><span className="mr-1.5">✨</span>Example concept</div>
@@ -67,7 +68,8 @@ export default async function PromptPage({ params }: Props) {
             <figcaption className="px-3 py-3 text-xs text-muted">Preview concept. The final result depends on your photo and the AI tool you use.</figcaption>
           </figure>
 
-          <PromptAccessPanel promptId={prompt.id} promptText={prompt.promptText} />
+            <PromptAccessPanel promptId={prompt.id} promptText={prompt.promptText} />
+          </div>
 
           <details className="mt-4 rounded-2xl border border-border bg-white p-4 sm:p-5">
             <summary className="flex cursor-pointer list-none items-center justify-between font-heading text-base font-semibold">Negative prompt <ChevronDown size={18} className="text-muted" /></summary>
@@ -82,7 +84,7 @@ export default async function PromptPage({ params }: Props) {
               <span className="inline-flex items-center gap-1.5"><span className="font-semibold text-stone-800">Style</span> {titleCase(prompt.style)}</span>
               <span className="inline-flex items-center gap-1.5"><Clock3 size={13} /> {prompt.copyCount.toLocaleString()} copies</span>
             </div>
-            <div className="mt-4 flex flex-wrap gap-2">{prompt.tags.map((tag) => <span key={tag} className="rounded-full bg-rose-50 px-3 py-1 text-xs text-primary">#{tag}</span>)}</div>
+            <div className="mt-4 flex flex-wrap gap-2">{prompt.tags.map((tag) => <span key={tag} className="rounded-full bg-[var(--surface-accent)] px-3 py-1 text-xs text-primary">#{tag}</span>)}</div>
           </div>
         </div>
 

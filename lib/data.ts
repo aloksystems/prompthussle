@@ -87,63 +87,83 @@ function buildPrismaWhere(options: ListOptions): Prisma.PromptWhereInput {
 /* ------------------------------------------------------------------ */
 /* Public queries                                                     */
 /* ------------------------------------------------------------------ */
-export async function getPromptData(slug: string): Promise<DemoPrompt | undefined> {
-  if (!process.env.DATABASE_URL) return getDemoPrompt(slug);
-  const prompt = await prisma.prompt.findUnique({
-    where: { slug },
-    include: { festival: true, tags: true, author: true },
-  });
-  return prompt ? toDemoPrompt(prompt) : undefined;
+/**
+ * Run a database-backed query with a graceful fallback to the in-memory demo
+ * catalog when the database is not configured OR unreachable. This keeps the
+ * app (and production builds) from hard-crashing on transient DB outages or
+ * misconfiguration — pages still render with curated demo data instead of 500s.
+ */
+async function withDbFallback<T>(fallback: () => T | Promise<T>, run: () => Promise<T>): Promise<T> {
+  if (!process.env.DATABASE_URL) return fallback();
+  try {
+    return await run();
+  } catch (error) {
+    if (process.env.NODE_ENV === "production") {
+      // In production, log but still fall back so the site stays up.
+      console.warn("prompthussle: database query failed, falling back to demo data.", error);
+    }
+    return fallback();
+  }
 }
 
-export async function listPromptData(options: ListOptions = {}): Promise<DemoPrompt[]> {
+export function getPromptData(slug: string): Promise<DemoPrompt | undefined> {
+  return withDbFallback(() => getDemoPrompt(slug), async () => {
+    const prompt = await prisma.prompt.findUnique({
+      where: { slug },
+      include: { festival: true, tags: true, author: true },
+    });
+    return prompt ? toDemoPrompt(prompt) : undefined;
+  });
+}
+
+export function listPromptData(options: ListOptions = {}): Promise<DemoPrompt[]> {
   const page = options.page ?? 1;
   const take = options.take ?? 24;
-  if (!process.env.DATABASE_URL) {
+  return withDbFallback(() => {
     const rows = filterDemoRows(options);
     return rows.slice((page - 1) * take, page * take);
-  }
-
-  const rows = await prisma.prompt.findMany({
-    where: buildPrismaWhere(options),
-    include: { festival: true, tags: true, author: true },
-    orderBy: options.sort === "trending" ? { copyCount: "desc" } : { createdAt: "desc" },
-    skip: (page - 1) * take,
-    take,
+  }, async () => {
+    const rows = await prisma.prompt.findMany({
+      where: buildPrismaWhere(options),
+      include: { festival: true, tags: true, author: true },
+      orderBy: options.sort === "trending" ? { copyCount: "desc" } : { createdAt: "desc" },
+      skip: (page - 1) * take,
+      take,
+    });
+    return rows.map(toDemoPrompt);
   });
-  return rows.map(toDemoPrompt);
 }
 
-export async function countPromptData(options: ListOptions = {}): Promise<number> {
-  if (!process.env.DATABASE_URL) {
-    return filterDemoRows(options).length;
-  }
-  return prisma.prompt.count({ where: buildPrismaWhere(options) });
+export function countPromptData(options: ListOptions = {}): Promise<number> {
+  return withDbFallback(() => filterDemoRows(options).length, () =>
+    prisma.prompt.count({ where: buildPrismaWhere(options) }),
+  );
 }
 
-export async function listTrendingPromptData(take = 12): Promise<DemoPrompt[]> {
-  if (!process.env.DATABASE_URL) {
+export function listTrendingPromptData(take = 12): Promise<DemoPrompt[]> {
+  return withDbFallback(() => {
     return [...demoPrompts]
       .filter((prompt) => prompt.status === "APPROVED")
       .sort((a, b) => b.copyCount - a.copyCount)
       .slice(0, take);
-  }
-  const since = new Date(Date.now() - 7 * 86400000);
-  const copies = await prisma.copy.groupBy({
-    by: ["promptId"],
-    where: { copiedAt: { gte: since }, prompt: { status: "APPROVED" } },
-    _count: { promptId: true },
-    orderBy: { _count: { promptId: "desc" } },
-    take,
-  });
-  if (copies.length === 0) return listPromptData({ sort: "trending", take });
-  const prompts = await prisma.prompt.findMany({
-    where: { id: { in: copies.map((copy) => copy.promptId) }, status: "APPROVED" },
-    include: { festival: true, tags: true, author: true },
-  });
-  const byId = new Map(prompts.map((prompt) => [prompt.id, prompt]));
-  return copies.flatMap((copy) => {
-    const prompt = byId.get(copy.promptId);
-    return prompt ? [toDemoPrompt(prompt)] : [];
+  }, async () => {
+    const since = new Date(Date.now() - 7 * 86400000);
+    const copies = await prisma.copy.groupBy({
+      by: ["promptId"],
+      where: { copiedAt: { gte: since }, prompt: { status: "APPROVED" } },
+      _count: { promptId: true },
+      orderBy: { _count: { promptId: "desc" } },
+      take,
+    });
+    if (copies.length === 0) return listPromptData({ sort: "trending", take });
+    const prompts = await prisma.prompt.findMany({
+      where: { id: { in: copies.map((copy) => copy.promptId) }, status: "APPROVED" },
+      include: { festival: true, tags: true, author: true },
+    });
+    const byId = new Map(prompts.map((prompt) => [prompt.id, prompt]));
+    return copies.flatMap((copy) => {
+      const prompt = byId.get(copy.promptId);
+      return prompt ? [toDemoPrompt(prompt)] : [];
+    });
   });
 }

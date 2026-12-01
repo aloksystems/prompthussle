@@ -4,6 +4,17 @@ import { DemoPrompt, demoPrompts, festivals, getDemoPrompt } from "@/lib/catalog
 
 type DbPrompt = Prisma.PromptGetPayload<{ include: { festival: true; tags: true; author: true } }>;
 
+export type ListOptions = {
+  festivalSlug?: string;
+  subject?: string;
+  style?: string;
+  tool?: string;
+  query?: string;
+  sort?: string;
+  page?: number;
+  take?: number;
+};
+
 export function toDemoPrompt(prompt: DbPrompt): DemoPrompt {
   const knownFestival = festivals.find((item) => item.slug === prompt.festival.slug);
   return {
@@ -29,7 +40,7 @@ export function toDemoPrompt(prompt: DbPrompt): DemoPrompt {
       slug: prompt.festival.slug,
       description: prompt.festival.description,
       heroImageUrl: prompt.festival.heroImageUrl,
-      gradient: "linear-gradient(135deg,#E11D48 0%,#F59E0B 100%)",
+      gradient: "linear-gradient(135deg,#B23A2E 0%,#D98E2B 100%)",
       emoji: "✨",
       sortOrder: prompt.festival.sortOrder,
     },
@@ -37,44 +48,27 @@ export function toDemoPrompt(prompt: DbPrompt): DemoPrompt {
   };
 }
 
-export async function getPromptData(slug: string): Promise<DemoPrompt | undefined> {
-  if (!process.env.DATABASE_URL) return getDemoPrompt(slug);
-  const prompt = await prisma.prompt.findUnique({
-    where: { slug },
-    include: { festival: true, tags: true, author: true },
-  });
-  return prompt ? toDemoPrompt(prompt) : undefined;
+/* ------------------------------------------------------------------ */
+/* Demo (no-DB) helpers                                               */
+/* ------------------------------------------------------------------ */
+function filterDemoRows(options: ListOptions): DemoPrompt[] {
+  let rows = demoPrompts.filter((prompt) => prompt.status === "APPROVED");
+  if (options.festivalSlug) rows = rows.filter((prompt) => prompt.festival.slug === options.festivalSlug);
+  if (options.subject) rows = rows.filter((prompt) => prompt.subjectType === options.subject);
+  if (options.style) rows = rows.filter((prompt) => prompt.style === options.style);
+  if (options.tool) rows = rows.filter((prompt) => prompt.worksBestWith.some((item) => item.toLowerCase() === options.tool?.toLowerCase()));
+  if (options.query) {
+    const query = options.query.toLowerCase();
+    rows = rows.filter((prompt) =>
+      [prompt.title, prompt.promptText, prompt.festival.name, ...prompt.tags].some((value) => value.toLowerCase().includes(query)),
+    );
+  }
+  if (options.sort === "trending") rows = [...rows].sort((a, b) => b.copyCount - a.copyCount);
+  else rows = [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
+  return rows;
 }
 
-export async function listPromptData(options: {
-  festivalSlug?: string;
-  subject?: string;
-  style?: string;
-  tool?: string;
-  query?: string;
-  sort?: string;
-  page?: number;
-  take?: number;
-} = {}): Promise<DemoPrompt[]> {
-  const page = options.page ?? 1;
-  const take = options.take ?? 24;
-  if (!process.env.DATABASE_URL) {
-    let rows = demoPrompts.filter((prompt) => prompt.status === "APPROVED");
-    if (options.festivalSlug) rows = rows.filter((prompt) => prompt.festival.slug === options.festivalSlug);
-    if (options.subject) rows = rows.filter((prompt) => prompt.subjectType === options.subject);
-    if (options.style) rows = rows.filter((prompt) => prompt.style === options.style);
-    if (options.tool) rows = rows.filter((prompt) => prompt.worksBestWith.some((item) => item.toLowerCase() === options.tool?.toLowerCase()));
-    if (options.query) {
-      const query = options.query.toLowerCase();
-      rows = rows.filter((prompt) =>
-        [prompt.title, prompt.promptText, prompt.festival.name, ...prompt.tags].some((value) => value.toLowerCase().includes(query)),
-      );
-    }
-    if (options.sort === "trending") rows = [...rows].sort((a, b) => b.copyCount - a.copyCount);
-    else rows = [...rows].sort((a, b) => b.createdAt.localeCompare(a.createdAt));
-    return rows.slice((page - 1) * take, page * take);
-  }
-
+function buildPrismaWhere(options: ListOptions): Prisma.PromptWhereInput {
   const where: Prisma.PromptWhereInput = { status: "APPROVED" };
   if (options.festivalSlug) where.festival = { slug: options.festivalSlug };
   if (options.subject) where.subjectType = options.subject as Prisma.EnumSubjectTypeFilter["equals"];
@@ -87,14 +81,44 @@ export async function listPromptData(options: {
       { tags: { some: { tag: { contains: options.query, mode: "insensitive" } } } },
     ];
   }
+  return where;
+}
+
+/* ------------------------------------------------------------------ */
+/* Public queries                                                     */
+/* ------------------------------------------------------------------ */
+export async function getPromptData(slug: string): Promise<DemoPrompt | undefined> {
+  if (!process.env.DATABASE_URL) return getDemoPrompt(slug);
+  const prompt = await prisma.prompt.findUnique({
+    where: { slug },
+    include: { festival: true, tags: true, author: true },
+  });
+  return prompt ? toDemoPrompt(prompt) : undefined;
+}
+
+export async function listPromptData(options: ListOptions = {}): Promise<DemoPrompt[]> {
+  const page = options.page ?? 1;
+  const take = options.take ?? 24;
+  if (!process.env.DATABASE_URL) {
+    const rows = filterDemoRows(options);
+    return rows.slice((page - 1) * take, page * take);
+  }
+
   const rows = await prisma.prompt.findMany({
-    where,
+    where: buildPrismaWhere(options),
     include: { festival: true, tags: true, author: true },
     orderBy: options.sort === "trending" ? { copyCount: "desc" } : { createdAt: "desc" },
     skip: (page - 1) * take,
     take,
   });
   return rows.map(toDemoPrompt);
+}
+
+export async function countPromptData(options: ListOptions = {}): Promise<number> {
+  if (!process.env.DATABASE_URL) {
+    return filterDemoRows(options).length;
+  }
+  return prisma.prompt.count({ where: buildPrismaWhere(options) });
 }
 
 export async function listTrendingPromptData(take = 12): Promise<DemoPrompt[]> {

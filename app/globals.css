@@ -1,41 +1,84 @@
-@import url("https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&family=Poppins:wght@600;700&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Fraunces:opsz,wght@9..144,500;9..144,600;9..144,700&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
+/* ------------------------------------------------------------------ */
+/* Design tokens — PromptHussle “editorial festival” system           */
+/* Warm ivory surfaces, cinnabar + marigold accents, serif display.    */
+/* ------------------------------------------------------------------ */
 :root {
-  --bg: #fffbf5;
+  --bg: #f6f3ee;
   --surface: #ffffff;
-  --text: #1c1917;
-  --text-muted: #78716c;
-  --border: #e7e5e4;
-  --primary: #e11d48;
-  --primary-hover: #be123c;
-  --accent: #f59e0b;
-  --success: #16a34a;
-  --premium: #7c3aed;
+  --ink: #221e1a;
+  --ink-strong: #16130f;
+  --text-muted: #76706a;
+  --border: #e6dfd5;
+  --border-strong: #d6cdbf;
+  --primary: #b23a2e;
+  --primary-hover: #943024;
+  --accent: #d98e2b;
+  --surface-accent: #fdf4e3;
+  --success: #16794c;
+  --premium: #4f46a5;
   --radius-sm: 8px;
   --radius-md: 12px;
   --radius-lg: 20px;
 }
 
-* { box-sizing: border-box; }
-html { scroll-behavior: smooth; }
-body {
-  color: var(--text);
-  background: var(--bg);
-  font-family: Inter, Arial, sans-serif;
+* {
+  box-sizing: border-box;
 }
-h1, h2, h3, .font-heading { font-family: Poppins, Inter, Arial, sans-serif; }
-::selection { color: white; background: var(--primary); }
-a:focus-visible, button:focus-visible, input:focus-visible, select:focus-visible {
+html {
+  scroll-behavior: smooth;
+}
+body {
+  color: var(--ink);
+  background: var(--bg);
+  font-family: Inter, "Segoe UI", Arial, sans-serif;
+  -webkit-font-smoothing: antialiased;
+}
+h1,
+h2,
+h3,
+h4,
+.font-heading {
+  font-family: "Fraunces", Georgia, serif;
+  letter-spacing: -0.01em;
+}
+::selection {
+  color: #fff;
+  background: var(--primary);
+}
+
+/* Accessible focus rings everywhere */
+a:focus-visible,
+button:focus-visible,
+input:focus-visible,
+select:focus-visible,
+textarea:focus-visible,
+summary:focus-visible {
   outline: 2px solid var(--primary);
   outline-offset: 2px;
 }
 
+/* Image shimmer while lazy-loading / before hydration */
+.shimmer {
+  background: linear-gradient(100deg, #efe9e0 40%, #faf7f2 50%, #efe9e0 60%);
+  background-size: 200% 100%;
+  animation: shimmer 1.6s infinite linear;
+}
+@keyframes shimmer {
+  to {
+    background-position: -200% 0;
+  }
+}
+
 @media (prefers-reduced-motion: reduce) {
-  *, *::before, *::after {
+  *,
+  *::before,
+  *::after {
     scroll-behavior: auto !important;
     animation-duration: 0.01ms !important;
     animation-iteration-count: 1 !important;

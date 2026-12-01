@@ -1,0 +1,7 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="800" height="1000" viewBox="0 0 800 1000" role="img" aria-label="Prompt image unavailable">
+  <rect width="800" height="1000" fill="#efe9e0"/>
+  <circle cx="400" cy="430" r="120" fill="#e0d5c5"/>
+  <circle cx="400" cy="430" r="120" fill="none" stroke="#c9b9a4" stroke-width="6"/>
+  <path d="M160 820 L330 560 L470 700 L560 600 L680 820 Z" fill="#e0d5c5" stroke="#c9b9a4" stroke-width="6" stroke-linejoin="round"/>
+  <text x="400" y="900" text-anchor="middle" font-family="Inter, sans-serif" font-size="28" fill="#8a8178">Image unavailable</text>
+</svg>

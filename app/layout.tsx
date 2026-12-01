@@ -11,6 +11,11 @@ export const metadata: Metadata = {
   },
   description: "Discover face-preserving AI image prompts for Indian festivals. Pick a look, copy the prompt, and make your festive portrait.",
   metadataBase: new URL(process.env.NEXT_PUBLIC_APP_URL ?? "http://localhost:3000"),
+  manifest: "/manifest.webmanifest",
+  robots: {
+    index: true,
+    follow: true,
+  },
 };
 
 export default function RootLayout({

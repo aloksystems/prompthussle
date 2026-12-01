@@ -70,9 +70,30 @@ function PromptEditor({ initial, festivals, onClose, onSaved }: {
     status: initial?.status ?? "APPROVED",
   }));
   const [busy, setBusy] = useState(false);
+  const [uploading, setUploading] = useState(false);
 
   const setField = (key: keyof typeof form) => (event: { target: { value: string } }) =>
     setForm((f) => ({ ...f, [key]: event.target.value }));
+
+  async function uploadImage(event: React.ChangeEvent<HTMLInputElement>) {
+    const file = event.target.files?.[0];
+    if (!file) return;
+    setUploading(true);
+    try {
+      const body = new FormData();
+      body.append("file", file);
+      const response = await authenticatedFetch("/api/admin/upload", { method: "POST", body });
+      const result = await response.json().catch(() => ({})) as { url?: string; error?: string };
+      if (!response.ok) throw new Error(result.error ?? "Upload failed.");
+      setForm((f) => ({ ...f, exampleImageUrl: result.url ?? "" }));
+      toast.success("Image uploaded.");
+    } catch (reason) {
+      toast.error(reason instanceof Error ? reason.message : "Upload failed.");
+    } finally {
+      setUploading(false);
+      event.target.value = "";
+    }
+  }
 
   async function submit(event: FormEvent<HTMLFormElement>) {
     event.preventDefault();
@@ -163,7 +184,21 @@ function PromptEditor({ initial, festivals, onClose, onSaved }: {
 
           <label className={label}>Prompt text <textarea className={textarea} rows={5} value={form.promptText} onChange={setField("promptText")} required /></label>
           <label className={label}>Negative prompt <textarea className={textarea} rows={3} value={form.negativePrompt} onChange={setField("negativePrompt")} /></label>
-          <label className={label}>Example image URL <input className={input} value={form.exampleImageUrl} onChange={setField("exampleImageUrl")} placeholder="/images/diwali/01.webp" /></label>
+          <label className={label}>Example image URL
+            <div className="flex gap-2">
+              <input className={input} value={form.exampleImageUrl} onChange={setField("exampleImageUrl")} placeholder="/images/diwali/01.webp" />
+              <label className="inline-flex h-11 shrink-0 cursor-pointer items-center rounded-lg border border-border bg-background px-3 text-sm font-medium text-stone-600 hover:border-primary">
+                {uploading ? "Uploading…" : "Upload"}
+                <input
+                  type="file"
+                  accept="image/jpeg,image/png,image/webp,image/gif"
+                  className="sr-only"
+                  disabled={uploading}
+                  onChange={uploadImage}
+                />
+              </label>
+            </div>
+          </label>
 
           <div className="grid gap-4 sm:grid-cols-2">
             <label className={label}>Works best with (comma separated) <input className={input} value={form.worksBestWith} onChange={setField("worksBestWith")} placeholder="ChatGPT, Gemini" /></label>

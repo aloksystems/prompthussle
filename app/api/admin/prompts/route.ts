@@ -3,6 +3,7 @@ import { NextResponse } from "next/server";
 import { requireAdmin } from "@/lib/api-auth";
 import { databaseUnavailable, errorResponse } from "@/lib/http";
 import { prisma } from "@/lib/prisma";
+import { promptAdminSchema } from "@/lib/validation";
 
 function slugify(input: string): string {
   return input.toLowerCase().replace(/[^a-z0-9]+/g, "-").replace(/^-|-$/g, "");
@@ -42,15 +43,16 @@ export async function POST(request: Request) {
   const json = await request.json().catch(() => null);
   if (!json) return errorResponse("Invalid JSON body.", 400);
 
-  const title = typeof json.title === "string" ? json.title.trim() : "";
-  const promptText = typeof json.promptText === "string" ? json.promptText.trim() : "";
-  if (!title || !promptText) return errorResponse("Title and prompt text are required.", 400);
+  const parsed = promptAdminSchema.safeParse(json);
+  if (!parsed.success) {
+    return errorResponse(parsed.error.issues[0]?.message ?? "Validation failed.", 400);
+  }
+  const v = parsed.data;
 
-  const festivalId = typeof json.festivalId === "string" ? json.festivalId : "";
-  const festival = await prisma.festival.findUnique({ where: { id: festivalId }, select: { id: true } });
+  const festival = await prisma.festival.findUnique({ where: { id: v.festivalId }, select: { id: true } });
   if (!festival) return errorResponse("A valid festival is required.", 400);
 
-  const baseSlug = slugify(typeof json.slug === "string" && json.slug.trim() ? json.slug : title);
+  const baseSlug = slugify(v.slug?.trim() || v.title);
   let slug = baseSlug;
   let counter = 2;
   while (await prisma.prompt.findUnique({ where: { slug }, select: { id: true } })) {
@@ -60,23 +62,21 @@ export async function POST(request: Request) {
   const defaultImage = "/images/diwali/hero.webp";
   const created = await prisma.prompt.create({
     data: {
-      festivalId,
-      title,
+      festivalId: v.festivalId,
+      title: v.title,
       slug,
-      promptText,
-      negativePrompt: typeof json.negativePrompt === "string" ? json.negativePrompt.trim() : null,
-      exampleImageUrl: typeof json.exampleImageUrl === "string" && json.exampleImageUrl.trim() ? json.exampleImageUrl.trim() : defaultImage,
-      aspectRatio: typeof json.aspectRatio === "string" && json.aspectRatio ? json.aspectRatio : "4:5",
-      subjectType: json.subjectType ?? "GENERAL",
-      style: json.style ?? "CINEMATIC",
-      worksBestWith: Array.isArray(json.worksBestWith) ? json.worksBestWith.filter((x: unknown): x is string => typeof x === "string") : [],
+      promptText: v.promptText,
+      negativePrompt: v.negativePrompt ?? null,
+      exampleImageUrl: v.exampleImageUrl?.trim() || defaultImage,
+      aspectRatio: v.aspectRatio,
+      subjectType: v.subjectType,
+      style: v.style,
+      worksBestWith: v.worksBestWith,
       isPremium: false,
-      isFeatured: json.isFeatured === true,
-      status: json.status === "DRAFT" || json.status === "PENDING" ? json.status : "APPROVED",
+      isFeatured: v.isFeatured,
+      status: v.status,
       authorId: auth.user.id,
-      tags: Array.isArray(json.tags)
-        ? { create: json.tags.filter((x: unknown): x is string => typeof x === "string").map((tag: string) => ({ tag })) }
-        : undefined,
+      tags: v.tags.length ? { create: v.tags.map((tag) => ({ tag })) } : undefined,
     },
     include: promptInclude,
   });

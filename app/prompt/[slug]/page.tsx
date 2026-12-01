@@ -1,11 +1,11 @@
 import type { Metadata } from "next";
-import Image from "next/image";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { ArrowLeft, ChevronDown, Clock3, ExternalLink } from "lucide-react";
 import { CopyButton } from "@/components/copy-button";
 import { FavoriteButton } from "@/components/favorite-button";
 import { PromptCard } from "@/components/prompt-card";
+import { PromptImage } from "@/components/prompt-image";
 import { PromptAccessPanel } from "@/components/prompt-access-panel";
 import { PromptComments } from "@/components/prompt-comments";
 import { getPromptData, listPromptData } from "@/lib/data";
@@ -16,7 +16,14 @@ type Props = { params: { slug: string } };
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const prompt = await getPromptData(params.slug);
-  return prompt ? { title: prompt.title, description: `${prompt.title} — copy a face-preserving ${prompt.festival.name} AI image prompt.`, openGraph: { images: [prompt.exampleImageUrl] } } : { title: "Prompt not found" };
+  return prompt
+    ? {
+        title: prompt.title,
+        description: `${prompt.title} — copy a face-preserving ${prompt.festival.name} AI image prompt.`,
+        alternates: { canonical: `/prompt/${params.slug}` },
+        openGraph: { images: [prompt.exampleImageUrl] },
+      }
+    : { title: "Prompt not found" };
 }
 
 export default async function PromptPage({ params }: Props) {
@@ -54,7 +61,7 @@ export default async function PromptPage({ params }: Props) {
         <div>
           <figure className="overflow-hidden rounded-2xl border border-border bg-white p-2 shadow-card">
             <div className="relative aspect-[4/5] overflow-hidden rounded-xl bg-stone-100">
-              <Image src={prompt.exampleImageUrl} alt={`Example output: ${prompt.title} for ${titleCase(prompt.subjectType)}`} fill priority sizes="(max-width: 1024px) 100vw, 680px" className="object-cover" />
+              <PromptImage src={prompt.exampleImageUrl} alt={`Example output: ${prompt.title} for ${titleCase(prompt.subjectType)}`} fill priority sizes="(max-width: 1024px) 100vw, 680px" className="object-cover" />
               <div className="absolute left-3 top-3 rounded-full bg-white/90 px-3 py-1.5 text-xs font-semibold text-stone-700 backdrop-blur"><span className="mr-1.5">✨</span>Example concept</div>
             </div>
             <figcaption className="px-3 py-3 text-xs text-muted">Preview concept. The final result depends on your photo and the AI tool you use.</figcaption>

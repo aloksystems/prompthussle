@@ -4,7 +4,7 @@ import { useState } from "react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
 import { LoaderCircle } from "lucide-react";
-import { authenticatedFetch, authClient } from "@/lib/auth-client";
+import { authenticatedFetch, getAuthClient } from "@/lib/auth-client";
 
 export function CheckoutButton({ plan, provider = "RAZORPAY" }: { plan: "PRO_MONTHLY" | "PRO_YEARLY"; provider?: "RAZORPAY" | "STRIPE" }) {
   const [loading, setLoading] = useState(false);
@@ -12,7 +12,7 @@ export function CheckoutButton({ plan, provider = "RAZORPAY" }: { plan: "PRO_MON
   async function checkout() {
     setLoading(true);
     try {
-      const { data, error } = await authClient.getSession();
+      const { data, error } = await getAuthClient().getSession();
       if (error) throw error;
       if (!data?.user) {
         window.location.assign("/login?next=%2Fupgrade");

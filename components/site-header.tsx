@@ -4,7 +4,7 @@ import Link from "next/link";
 import { Search, Heart, Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
 import { festivals } from "@/lib/catalog";
-import { authClient } from "@/lib/auth-client";
+import { getAuthClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 
 export function SiteHeader() {
@@ -13,7 +13,7 @@ export function SiteHeader() {
 
   useEffect(() => {
     let active = true;
-    authClient.getSession()
+    getAuthClient().getSession()
       .then(({ data, error }) => {
         if (error) throw error;
         if (active) setUserEmail(data?.user?.email ?? null);
@@ -26,7 +26,7 @@ export function SiteHeader() {
 
   async function handleSignOut() {
     try {
-      const { error } = await authClient.signOut();
+      const { error } = await getAuthClient().signOut();
       if (error) throw error;
       setUserEmail(null);
       window.location.assign("/");

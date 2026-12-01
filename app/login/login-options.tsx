@@ -5,7 +5,7 @@ import { useRouter } from "next/navigation";
 import { Mail, ShieldCheck } from "lucide-react";
 import { toast } from "sonner";
 import { Button } from "@/components/ui/button";
-import { authenticatedFetch, authClient } from "@/lib/auth-client";
+import { authenticatedFetch, getAuthClient } from "@/lib/auth-client";
 
 export function LoginOptions({ next }: { next: string }) {
   const router = useRouter();
@@ -19,7 +19,7 @@ export function LoginOptions({ next }: { next: string }) {
 
   useEffect(() => {
     let active = true;
-    authClient.getSession()
+    getAuthClient().getSession()
       .then(({ data, error }) => {
         if (error) throw error;
         if (active && data?.user) router.replace(returnTo);
@@ -36,11 +36,11 @@ export function LoginOptions({ next }: { next: string }) {
     setErrorMessage(null);
     try {
       const result = mode === "signup"
-        ? await authClient.signUp.email({ name: name.trim(), email: email.trim(), password })
-        : await authClient.signIn.email({ email: email.trim(), password });
+        ? await getAuthClient().signUp.email({ name: name.trim(), email: email.trim(), password })
+        : await getAuthClient().signIn.email({ email: email.trim(), password });
       if (result.error) throw new Error(result.error.message || "Authentication failed.");
 
-      const { data: sessionData, error: sessionError } = await authClient.getSession();
+      const { data: sessionData, error: sessionError } = await getAuthClient().getSession();
       if (sessionError) throw sessionError;
       if (!sessionData?.user) throw new Error("Authentication succeeded but the session could not be loaded.");
 

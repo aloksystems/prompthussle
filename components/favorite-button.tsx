@@ -3,14 +3,14 @@
 import { Heart } from "lucide-react";
 import { useState } from "react";
 import { toast } from "sonner";
-import { authenticatedFetch, authClient } from "@/lib/auth-client";
+import { authenticatedFetch, getAuthClient } from "@/lib/auth-client";
 
 export function FavoriteButton({ promptId, initial = false, className = "" }: { promptId: string; initial?: boolean; className?: string }) {
   const [saved, setSaved] = useState(initial);
   const [busy, setBusy] = useState(false);
   async function toggle() {
     try {
-      const { data, error } = await authClient.getSession();
+      const { data, error } = await getAuthClient().getSession();
       if (error) throw error;
       if (!data?.user) {
         window.location.assign(`/login?next=${encodeURIComponent(window.location.pathname)}`);

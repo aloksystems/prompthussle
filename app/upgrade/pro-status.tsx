@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState, type ReactNode } from "react";
-import { authenticatedFetch, authClient } from "@/lib/auth-client";
+import { authenticatedFetch, getAuthClient } from "@/lib/auth-client";
 
 export function ProStatus({ children }: { children: ReactNode }) {
   const [status, setStatus] = useState<"loading" | "active" | "inactive" | "error">("loading");
@@ -10,7 +10,7 @@ export function ProStatus({ children }: { children: ReactNode }) {
     let active = true;
     async function check() {
       try {
-        const { data: session, error: sessionError } = await authClient.getSession();
+        const { data: session, error: sessionError } = await getAuthClient().getSession();
         if (sessionError) throw sessionError;
         if (!session?.user) {
           if (active) setStatus("inactive");

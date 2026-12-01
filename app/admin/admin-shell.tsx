@@ -4,7 +4,7 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useEffect, useState } from "react";
 import { ArrowLeft, LayoutDashboard, MessagesSquare, Sparkles } from "lucide-react";
-import { authClient } from "@/lib/auth-client";
+import { getAuthClient } from "@/lib/auth-client";
 import { toast } from "sonner";
 
 export function AdminShell({ children }: { children: React.ReactNode }) {
@@ -13,7 +13,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
 
   useEffect(() => {
     let active = true;
-    authClient.getSession()
+    getAuthClient().getSession()
       .then(({ data, error }) => {
         if (error) throw error;
         if (active && !data?.user) {

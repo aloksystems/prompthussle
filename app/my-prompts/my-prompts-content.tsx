@@ -3,7 +3,7 @@
 import { useEffect, useState } from "react";
 import Link from "next/link";
 import { PromptCard } from "@/components/prompt-card";
-import { authenticatedFetch, authClient } from "@/lib/auth-client";
+import { authenticatedFetch, getAuthClient } from "@/lib/auth-client";
 import { DemoPrompt, festivals } from "@/lib/catalog";
 
 type ApiPrompt = Omit<DemoPrompt, "festival" | "tags" | "createdAt" | "negativePrompt"> & {
@@ -37,7 +37,7 @@ export function MyPromptsContent() {
     let active = true;
     async function load() {
       try {
-        const { data: session, error: sessionError } = await authClient.getSession();
+        const { data: session, error: sessionError } = await getAuthClient().getSession();
         if (sessionError) throw sessionError;
         if (!session?.user) {
           window.location.assign("/login?next=%2Fmy-prompts");

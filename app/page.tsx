@@ -16,41 +16,43 @@ export default async function Home() {
 
   return (
     <>
+      {/* Announcement banner strip — 1px burnt-orange border, light pink bg, uppercase orange text */}
+      <div className="px-4 pt-4 md:px-6 lg:px-8">
+        <div className="mx-auto max-w-page rounded-[var(--radius-sm)] border border-[var(--primary)] bg-[var(--surface-accent)] px-4 py-2.5 text-center text-xs font-semibold uppercase tracking-[0.14em] text-[var(--primary)]">
+          100% free · No watermark · No login — every festival prompt
+        </div>
+      </div>
+
       <section className="px-4 pb-10 pt-6 md:px-6 lg:px-8 lg:pt-8">
-        <div className="relative mx-auto max-w-page overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-surface px-6 py-14 sm:px-10 lg:px-16 lg:py-20">
-          {/* Notebook dot texture + faint accent wash */}
-          <div className="dots absolute inset-0 opacity-40" aria-hidden="true" />
-          <div className="absolute inset-0 bg-[radial-gradient(700px_420px_at_88%_-10%,rgba(94,104,64,.08),transparent_60%)]" aria-hidden="true" />
-          <div className="relative max-w-[690px]">
+        <div className="relative mx-auto max-w-page overflow-hidden rounded-[var(--radius-lg)] border border-[var(--border)] bg-surface px-6 py-14 text-center sm:px-10 lg:px-16 lg:py-20">
+          <div className="dots absolute inset-0 opacity-30" aria-hidden="true" />
+          <div className="relative mx-auto flex max-w-[700px] flex-col items-center">
             <span className="eyebrow">Festival photo era</span>
-            <h1 className="mt-4 max-w-[650px] text-balance font-heading text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[54px]">
-              Festival AI photos,<br className="hidden sm:block" /> ready <span className="serif-italic">in one tap</span>
+            <h1 className="mt-4 max-w-[680px] text-balance font-heading text-4xl font-semibold leading-[1.08] tracking-tight sm:text-5xl lg:text-[54px]">
+              Festival AI photos, ready <span className="serif-italic">in one tap</span>
             </h1>
             <p className="mt-5 max-w-lg text-base leading-7 text-[var(--text-muted)] sm:text-lg">
               Find a look you love. Keep your face. Make a festive portrait that feels like you.
             </p>
-            <form action="/search" className="mt-8 flex max-w-[590px] items-center gap-2 rounded-[var(--radius-sm)] border border-[var(--border)] bg-white p-2 shadow-card">
+            <form action="/search" className="mt-8 flex w-full max-w-[590px] items-center gap-2 border-t-[3px] border-t-[var(--primary)] rounded-[var(--radius-md)] border border-[var(--border)] bg-white p-2 shadow-card">
               <span className="pl-2 text-stone-400"><WandSparkles size={19} /></span>
               <input name="q" type="search" placeholder="Try “Diwali portrait” or “Holi couple”" className="h-11 min-w-0 flex-1 bg-transparent px-1 text-sm text-stone-800 outline-none placeholder:text-stone-400 sm:text-base" />
               <Button type="submit" className="h-11 shrink-0 px-4 sm:px-6">Find prompts <ArrowRight size={16} /></Button>
             </form>
-            <div className="mt-5 flex flex-wrap items-center gap-2 text-xs">
+            <div className="mt-5 flex flex-wrap items-center justify-center gap-2 text-xs">
               <span className="mr-1 text-[var(--text-muted)]">Trending:</span>
               {["Diwali diya", "Holi colours", "Garba night", "Eid portrait"].map((item) => (
-                <Link key={item} href={`/search?q=${encodeURIComponent(item)}`} className="rounded-full border border-[var(--border)] bg-white px-3 py-1.5 transition hover:border-[var(--primary)] hover:text-[var(--primary)]">{item}</Link>
+                <Link key={item} href={`/search?q=${encodeURIComponent(item)}`} className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-3 py-1.5 transition hover:border-[var(--primary)] hover:text-[var(--primary)]">{item}</Link>
               ))}
             </div>
-          </div>
-          <div className="absolute bottom-8 right-12 hidden w-[220px] rotate-2 rounded-[var(--radius-md)] border border-[var(--border)] bg-white p-3 shadow-card xl:block">
-            <div className="relative aspect-[4/5] overflow-hidden rounded-[var(--radius-sm)]">
-              <Image src={festivals[0].heroImageUrl} alt="Diwali lights and festive glow" fill sizes="220px" className="object-cover" />
-              <div className="absolute inset-0 bg-gradient-to-t from-black/60 to-transparent" />
-              <div className="absolute bottom-3 left-3 right-3">
-                <p className="text-sm font-semibold text-white">Your face. Your festival.</p>
-                <p className="text-xs text-white/80">One prompt away ✨</p>
-              </div>
+            {/* Badges under input — small white boxes, dark-gray text */}
+            <div className="mt-7 flex flex-wrap items-center justify-center gap-2">
+              {["No watermark", "No login", "Free forever"].map((badge) => (
+                <span key={badge} className="rounded-[var(--radius-sm)] border border-[var(--border)] bg-white px-3 py-1 text-[11px] font-semibold text-[var(--ink)]">
+                  {badge}
+                </span>
+              ))}
             </div>
-            <span className="absolute -left-6 -top-4 flex h-11 w-11 items-center justify-center bg-[var(--ink)] text-lg text-white shadow-hard">🪔</span>
           </div>
         </div>
       </section>

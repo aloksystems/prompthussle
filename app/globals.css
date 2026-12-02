@@ -1,31 +1,30 @@
-@import url("https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,500;0,9..144,600;0,9..144,700;1,9..144,500;1,9..144,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
+@import url("https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,500;0,600;0,700;1,500;1,600&family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap");
 
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
 
 /* ------------------------------------------------------------------ */
-/* Design tokens — PromptHussle “editorial / field-notes” paper theme */
-/* Flat paper surfaces, single accent, hard offset shadows, serif       */
-/* display. Bespoke, hand-crafted; deliberately "anti-AI".             */
+/* Design tokens — PromptHussle “minimalist editorial / retro-modern” */
+/* Warm cream paper, charcoal ink, burnt-orange accent, sharp corners. */
 /* ------------------------------------------------------------------ */
 :root {
-  --bg: #f2efe7; /* warm paper */
-  --surface: #faf8f2; /* card / raised paper */
-  --ink: #16130f; /* ink near-black */
-  --ink-strong: #0d0b09;
-  --text-muted: #6e6559;
-  --border: #dad1c4; /* 1px line */
-  --border-strong: #c0b4a0;
-  --primary: #5e6840; /* single accent — olive-sage */
-  --primary-hover: #4e5736;
-  --accent: #5e6840; /* same single accent, kept sparse */
-  --surface-accent: #eef0e4; /* faint accent wash */
+  --bg: #f9f6f0; /* warm off-white / cream */
+  --surface: #ffffff; /* pure white cards / inputs */
+  --ink: #1a1a1a; /* near-black charcoal */
+  --ink-strong: #000000;
+  --text-muted: #6f6a62;
+  --border: #e6e0d6; /* subtle light gray border */
+  --border-strong: #d2cabc;
+  --primary: #c84b31; /* burnt orange / rust red accent */
+  --primary-hover: #ae3c26;
+  --accent: #c84b31; /* same single accent */
+  --surface-accent: #fbeae4; /* light faded red/pink for banners */
   --success: #3f6b4f;
   --premium: #4f4a3a;
-  --radius-sm: 6px;
-  --radius-md: 10px;
-  --radius-lg: 14px;
+  --radius-sm: 2px;
+  --radius-md: 4px;
+  --radius-lg: 8px;
 }
 
 * {
@@ -35,14 +34,13 @@ html {
   scroll-behavior: smooth;
 }
 
-/* Body: flat paper with two very faint radial color washes (accent/sage
-   at ~6-7% opacity). No gradients on surfaces — only this background wash. */
+/* Body: cream paper with a very subtle faint dotted grid — paper/notebook
+   feel. Flat surfaces only; dots at low opacity. */
 body {
   color: var(--ink);
   background-color: var(--bg);
-  background-image:
-    radial-gradient(900px 600px at 85% -5%, rgba(94, 104, 64, 0.07), transparent 60%),
-    radial-gradient(800px 520px at -10% 110%, rgba(110, 101, 89, 0.06), transparent 55%);
+  background-image: radial-gradient(rgba(26, 26, 26, 0.055) 1px, transparent 1px);
+  background-size: 24px 24px;
   background-attachment: fixed;
   font-family: Inter, "Segoe UI", Arial, sans-serif;
   -webkit-font-smoothing: antialiased;
@@ -53,16 +51,16 @@ h2,
 h3,
 h4,
 .font-heading {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   letter-spacing: -0.01em;
   font-weight: 600;
 }
 
-/* Serif-italic emphasis used inside headings (the "human" tell). */
+/* Serif-italic emphasis in accent color (e.g. "clean" / "private."). */
 .serif-italic {
-  font-family: "Fraunces", Georgia, serif;
+  font-family: "Playfair Display", Georgia, serif;
   font-style: italic;
-  font-weight: 500;
+  font-weight: 600;
   color: var(--accent);
 }
 

@@ -33,7 +33,7 @@ const config: Config = {
       },
       fontFamily: {
         sans: ["Inter", "Segoe UI", "Arial", "sans-serif"],
-        heading: ["Fraunces", "Georgia", "serif"],
+        heading: ["Playfair Display", "Georgia", "serif"],
         mono: ["JetBrains Mono", "monospace"],
       },
     },

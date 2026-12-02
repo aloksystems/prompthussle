@@ -38,22 +38,24 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-page items-center justify-between px-4 md:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-3" aria-label="PromptHussle home">
-          <span className="flex h-8 w-8 items-center justify-center bg-[var(--ink)] text-sm text-white shadow-hard transition group-hover:shadow-hard-lg">🪔</span>
-          <span className="font-heading text-lg font-semibold tracking-tight">Prompt<span className="serif-italic">Hussle</span></span>
+        <Link href="/" className="group flex items-center gap-2.5" aria-label="PromptHussle home">
+          <span className="flex h-8 w-8 items-center justify-center bg-[var(--ink)] text-white shadow-hard transition group-hover:shadow-hard-lg">
+            <svg width="14" height="14" viewBox="0 0 16 16" fill="currentColor" aria-hidden="true"><path d="M4 2l9 6-9 6V2z"/></svg>
+          </span>
+          <span className="font-sans text-lg font-bold tracking-tight">PromptHussle</span>
         </Link>
 
-        <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">
+        <nav className="hidden items-center gap-7 lg:flex" aria-label="Main navigation">
           {festivals.slice(0, 4).map((festival) => (
-            <Link key={festival.slug} href={`/festival/${festival.slug}`} className="text-sm font-medium text-stone-600 transition hover:text-primary">
+            <Link key={festival.slug} href={`/festival/${festival.slug}`} className="text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)] transition hover:text-[var(--primary)]">
               {festival.name}
             </Link>
           ))}
           <details className="group relative">
-            <summary className="cursor-pointer list-none text-sm font-medium text-stone-600 hover:text-primary">More festivals <span aria-hidden>⌄</span></summary>
-            <div className="absolute right-0 top-8 grid w-64 grid-cols-2 gap-1 rounded-xl border border-border bg-white p-2 shadow-card-hover">
+            <summary className="cursor-pointer list-none text-xs font-semibold uppercase tracking-[0.08em] text-[var(--text-muted)] hover:text-[var(--primary)]">More <span aria-hidden>⌄</span></summary>
+            <div className="absolute right-0 top-8 grid w-64 grid-cols-2 gap-1 rounded-[var(--radius-md)] border border-[var(--border)] bg-white p-2 shadow-card-hover">
               {festivals.slice(4).map((festival) => (
-                <Link key={festival.slug} href={`/festival/${festival.slug}`} className="rounded-lg px-3 py-2 text-sm text-stone-700 hover:bg-[var(--surface-accent)] hover:text-primary">
+                <Link key={festival.slug} href={`/festival/${festival.slug}`} className="rounded-[var(--radius-sm)] px-3 py-2 text-xs font-semibold uppercase tracking-[0.06em] text-[var(--ink)] hover:bg-[var(--surface-accent)] hover:text-[var(--primary)]">
                   {festival.emoji} {festival.name}
                 </Link>
               ))}

@@ -38,9 +38,9 @@ export function SiteHeader() {
   return (
     <header className="sticky top-0 z-40 border-b border-border/70 bg-background/85 backdrop-blur-xl">
       <div className="mx-auto flex h-16 max-w-page items-center justify-between px-4 md:px-6 lg:px-8">
-        <Link href="/" className="group flex items-center gap-2" aria-label="PromptHussle home">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-primary text-lg shadow-sm">🪔</span>
-          <span className="font-heading text-lg font-bold tracking-tight">Prompt<span className="text-primary">Hussle</span></span>
+        <Link href="/" className="group flex items-center gap-3" aria-label="PromptHussle home">
+          <span className="flex h-8 w-8 items-center justify-center bg-[var(--ink)] text-sm text-white shadow-hard transition group-hover:shadow-hard-lg">🪔</span>
+          <span className="font-heading text-lg font-semibold tracking-tight">Prompt<span className="serif-italic">Hussle</span></span>
         </Link>
 
         <nav className="hidden items-center gap-6 lg:flex" aria-label="Main navigation">

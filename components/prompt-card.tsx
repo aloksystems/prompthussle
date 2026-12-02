@@ -22,7 +22,7 @@ export function PromptCard({
   initialFavorite?: boolean;
 }) {
   return (
-    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover">
+    <article className="group relative flex min-w-0 flex-col overflow-hidden rounded-[var(--radius-md)] border border-[var(--border)] border-t-[3px] border-t-[var(--accent)] bg-surface shadow-card transition duration-200 hover:-translate-y-0.5 hover:shadow-card-hover">
       <Link href={`/prompt/${prompt.slug}`} className="block" aria-label={`View ${prompt.title}`}>
         <div className="relative aspect-[4/5] w-full overflow-hidden bg-stone-100">
           <PromptImage

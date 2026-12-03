@@ -1,5 +1,5 @@
 import { Suspense } from "react";
-import { ArrowDown, ArrowRight, Link2, Sparkles } from "lucide-react";
+import { Sparkles } from "lucide-react";
 import { PromptLibrary } from "@/components/prompt-library";
 import { SiteHeader } from "@/components/site-header";
 import { getPublicFilters, getPublicPrompts } from "@/lib/prompts-data";
@@ -13,24 +13,6 @@ export default async function Home() {
     <>
       <SiteHeader />
       <main>
-        <section className="hero">
-          <div className="hero-sparkle sparkle-one">✳</div>
-          <div className="hero-sparkle sparkle-two">✳</div>
-          <p className="eyebrow hero-eyebrow"><span className="eyebrow-line" /> A LITTLE MORE MAGIC, A LOT LESS PROMPTING</p>
-          <h1>Festival AI photos,<br />ready <em>in one tap.</em></h1>
-          <p className="hero-subtitle">A thoughtfully curated library of festival-ready AI prompts.<br className="desktop-break" /> Find your spark, copy a prompt, make something wonderful.</p>
-          <form action="#library" className="hero-search" role="search">
-            <label className="search-field">
-              <Link2 aria-hidden size={18} />
-              <input aria-label="Search the prompt library" name="q" placeholder="Try “Diwali portrait” or “Holi colours”" />
-              <kbd>↵</kbd>
-            </label>
-            <button className="button-primary" type="submit">Explore prompts <ArrowRight size={16} /></button>
-          </form>
-          <div className="hero-footnote"><Sparkles size={14} /> 8 creative sparks to get you started <span>·</span> New ideas added every week</div>
-          <a aria-label="Scroll to prompt library" className="scroll-cue" href="#library"><ArrowDown size={16} /></a>
-        </section>
-
         <Suspense fallback={<div className="library-loading">Gathering a little inspiration…</div>}>
           <PromptLibrary festivals={filters.festivals} prompts={prompts} tools={filters.tools} />
         </Suspense>

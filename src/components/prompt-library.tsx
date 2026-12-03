@@ -8,12 +8,12 @@ import { ArrowUpRight, Check, ChevronDown, Copy, Search, SlidersHorizontal } fro
 import { Prompt } from "@/lib/prompts";
 import { trackPromptEvent } from "@/lib/track-prompt-event";
 
-type Props = { prompts: Prompt[]; festivals: string[]; tools: string[] };
+type Props = { prompts: Prompt[]; festivals: string[] };
 type SortMode = "newest" | "popular" | "copied";
 
 const blurPlaceholder = "data:image/svg+xml;base64,PHN2ZyB3aWR0aD0iNjAiIGhlaWdodD0iODAiIHZpZXdCb3g9IjAgMCA2MCA4MCIgeG1sbnM9Imh0dHA6Ly93d3cub3JnLzIwMDAvc3ZnIj48ZmlsdGVyIGlkPSJiIj48ZmVHYXVzc2lhbkJsdXIgc3RkRGV2aWF0aW9uPSIxMiIvPjwvZmlsdGVyPjxyZWN0IHdpZHRoPSI2MCIgaGVpZ2h0PSI4MCIgZmlsbD0iI2U3ZGRjYyIgZmlsdGVyPSJ1cmwoI2IpIi8+PC9zdmc+";
 
-export function PromptLibrary({ prompts, festivals, tools }: Props) {
+export function PromptLibrary({ prompts, festivals }: Props) {
   const searchParams = useSearchParams();
   const router = useRouter();
   const pathname = usePathname();
@@ -22,7 +22,6 @@ export function PromptLibrary({ prompts, festivals, tools }: Props) {
   const sortParam = searchParams.get("sort");
   const [sort, setSort] = useState<SortMode>(sortParam === "popular" || sortParam === "copied" ? sortParam : "newest");
   const festival = searchParams.get("festival") ?? "All festivals";
-  const tool = searchParams.get("tool") ?? "All tools";
 
   const updateQuery = useCallback((key: string, value: string) => {
     const params = new URLSearchParams(searchParams.toString());
@@ -51,10 +50,9 @@ export function PromptLibrary({ prompts, festivals, tools }: Props) {
     const normalized = query.trim().toLowerCase();
     return prompts
       .filter((prompt) => festival === "All festivals" || prompt.festival === festival)
-      .filter((prompt) => tool === "All tools" || prompt.tool === tool)
-      .filter((prompt) => !normalized || `${prompt.title} ${prompt.description} ${prompt.festival} ${prompt.tool}`.toLowerCase().includes(normalized))
+      .filter((prompt) => !normalized || `${prompt.title} ${prompt.description} ${prompt.festival}`.toLowerCase().includes(normalized))
       .sort((a, b) => sort === "popular" ? b.views - a.views : sort === "copied" ? b.copies - a.copies : b.createdAt.localeCompare(a.createdAt));
-  }, [festival, prompts, query, sort, tool]);
+  }, [festival, prompts, query, sort]);
 
   return (
     <section className="library-section" id="library">
@@ -99,14 +97,14 @@ export function PromptLibrary({ prompts, festivals, tools }: Props) {
             </button>)}
           </div>
           <div className="filter-group tool-filter">
-            <h3>Made with</h3>
-            {tools.map((item) => <button aria-pressed={tool === item} className={`filter-option ${tool === item ? "selected" : ""}`} key={item} onClick={() => updateQuery("tool", item)} type="button">
-              <span className="filter-dot" />{item}<span className="filter-count">{item === "All tools" ? prompts.length : prompts.filter((prompt) => prompt.tool === item).length}</span>
+            <h3>Quick find</h3>
+            {["Diwali", "Holi", "Navratri", "Durga Puja"].map((name) => <button aria-pressed={festival === name} className={`filter-option ${festival === name ? "selected" : ""}`} key={name} onClick={() => updateQuery("festival", name)} type="button">
+              <span className="filter-dot" />{name}<span className="filter-count">{prompts.filter((prompt) => prompt.festival === name).length}</span>
             </button>)}
           </div>
           <div className="sidebar-note">
             <span className="sparkle-small">✳</span>
-            <p>Every prompt is a starting point. Tweak it until it feels like <em>you.</em></p>
+            <p>Find a prompt that already feels like <em>you.</em> Copy it, tweak it, make it yours.</p>
           </div>
         </aside>
 
@@ -132,10 +130,10 @@ export function PromptLibrary({ prompts, festivals, tools }: Props) {
                   <span>{copiedId === prompt.id ? "Copied" : "Copy"}</span>
                 </button>
               </div>
-              <div className="card-meta"><span className="festival-tag">{prompt.festival}</span><span>{prompt.tool}</span></div>
+              <div className="card-meta"><span className="festival-tag">{prompt.festival}</span></div>
             </div>
           </article>)}
-          {visiblePrompts.length === 0 && <div className="empty-results"><span>✳</span><h3>No prompts found just yet.</h3><p>Try a different festival, tool or search.</p><button className="text-button" onClick={clearFilters} type="button">Clear all filters <ArrowUpRight size={14} /></button></div>}
+          {visiblePrompts.length === 0 && <div className="empty-results"><span>✳</span><h3>No prompts found just yet.</h3><p>Try a different festival or search.</p><button className="text-button" onClick={clearFilters} type="button">Clear all filters <ArrowUpRight size={14} /></button></div>}
         </div>
       </div>
     </section>

@@ -13,7 +13,6 @@ type PromptInput = {
   image_url?: string;
   image_path?: string | null;
   festival_id?: string;
-  tool_id?: string;
 };
 
 function toRow(prompt: RepoPrompt) {
@@ -45,7 +44,6 @@ function applyInput(prompt: RepoPrompt, input: PromptInput): RepoPrompt {
     promptText: (input.prompt_text ?? prompt.promptText).trim(),
     image: input.image_path || input.image_url || prompt.image,
     festival: input.festival_id || prompt.festival,
-    tool: input.tool_id || prompt.tool,
   };
 }
 
@@ -58,8 +56,8 @@ export async function GET() {
 export async function POST(request: Request) {
   if (!(await getAdminSession())) return NextResponse.json({ error: "Admin access required." }, { status: 401 });
   const input = await request.json() as PromptInput;
-  if (!input.title?.trim() || !input.prompt_text?.trim() || !input.festival_id || !input.tool_id || !(input.image_path || (input.image_url && isSupportedImageUrl(input.image_url)))) {
-    return NextResponse.json({ error: "Complete the title, prompt, image, festival and tool fields." }, { status: 400 });
+  if (!input.title?.trim() || !input.prompt_text?.trim() || !input.festival_id || !(input.image_path || (input.image_url && isSupportedImageUrl(input.image_url)))) {
+    return NextResponse.json({ error: "Complete the title, prompt, image and festival fields." }, { status: 400 });
   }
   const existing = await readPrompts();
   let id = slugify(input.title);

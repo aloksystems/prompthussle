@@ -8,7 +8,7 @@ export type RepoPrompt = {
   promptText: string;
   image: string;
   festival: string;
-  tool: string;
+  tool?: string;
   author: string;
   createdAt: string;
   views: number;

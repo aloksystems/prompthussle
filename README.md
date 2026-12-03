@@ -27,7 +27,7 @@ ADMIN_SESSION_SECRET=long-random-secret-at-least-32-chars
 
 ### 2. Commit the seed data
 
-Commit `data/festivals.json`, `data/tools.json`, `data/prompts.json` (and optionally `public/images/`) to your repo. Without `GITHUB_*` set, the site runs on the built-in sample library, and `/admin` shows the setup panel.
+Commit `data/festivals.json` and `data/prompts.json` (and optionally `public/images/`) to your repo. Without `GITHUB_*` set, the site runs on the built-in sample library, and `/admin` shows the setup panel.
 
 ### 3. Admin access
 

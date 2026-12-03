@@ -17,6 +17,13 @@
     "react-dom": "19.1.0",
     "sharp": "^0.35.6"
   },
+  "optionalDependencies": {
+    "@img/sharp-darwin-arm64": "0.35.6",
+    "@img/sharp-darwin-x64": "0.35.6",
+    "@img/sharp-linux-arm64": "0.35.6",
+    "@img/sharp-linux-x64": "0.35.6",
+    "@img/sharp-win32-x64": "0.35.6"
+  },
   "devDependencies": {
     "@eslint/eslintrc": "^3",
     "@tailwindcss/postcss": "^4",

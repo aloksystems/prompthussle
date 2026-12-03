@@ -1,5 +1,6 @@
 import type { Metadata } from "next";
 import { Suspense } from "react";
+import { BackToTop } from "@/components/back-to-top";
 import { RouteLoader } from "@/components/route-loader";
 import "./globals.css";
 
@@ -18,6 +19,7 @@ export default function RootLayout({
       <body>
         <Suspense><RouteLoader /></Suspense>
         {children}
+        <BackToTop />
       </body>
     </html>
   );

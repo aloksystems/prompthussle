@@ -2,11 +2,13 @@
 
 import { FormEvent, useCallback, useState } from "react";
 import { useRouter } from "next/navigation";
+import { Eye, EyeOff } from "lucide-react";
 
 export function AdminLoginForm() {
   const router = useRouter();
   const [error, setError] = useState("");
   const [loading, setLoading] = useState(false);
+  const [showPassword, setShowPassword] = useState(false);
   const submit = useCallback(async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     setError("");
@@ -30,7 +32,7 @@ export function AdminLoginForm() {
   }, [router]);
 
   return <form className="admin-login-form" onSubmit={submit}>
-    <label>Admin password<input autoComplete="current-password" name="password" required type="password" /></label>
+    <label htmlFor="admin-password">Admin password<div className="password-field"><input autoComplete="current-password" id="admin-password" name="password" required type={showPassword ? "text" : "password"} /><button aria-label={showPassword ? "Hide password" : "Show password"} className="password-toggle" onClick={() => setShowPassword((value) => !value)} type="button">{showPassword ? <EyeOff size={16} /> : <Eye size={16} />}</button></div></label>
     {error && <p className="admin-form-error" role="alert">{error}</p>}
     <button className="button-primary" disabled={loading} type="submit">{loading ? "Signing in…" : "Sign in to studio"}</button>
   </form>;

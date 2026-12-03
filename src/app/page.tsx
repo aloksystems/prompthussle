@@ -14,7 +14,7 @@ export default async function Home() {
       <SiteHeader />
       <main>
         <Suspense fallback={<div className="library-loading">Gathering a little inspiration…</div>}>
-          <PromptLibrary festivals={filters.festivals} prompts={prompts} tools={filters.tools} />
+          <PromptLibrary festivals={filters.festivals} prompts={prompts} />
         </Suspense>
 
         <section className="how-section" id="how-it-works">

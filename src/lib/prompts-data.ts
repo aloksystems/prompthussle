@@ -11,7 +11,7 @@ function mapRepoPrompt(record: RepoPrompt): Prompt {
     promptText: record.promptText,
     imageUrl: resolveImageUrl(record.image),
     festival: record.festival,
-    tool: record.tool,
+    tool: record.tool ?? "",
     author: record.author || "PromptHussle Studio",
     createdAt: record.createdAt,
     views: record.views ?? 0,

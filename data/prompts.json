@@ -1,5 +1,18 @@
 [
   {
+    "id": "new-image",
+    "title": "New Image",
+    "description": "Add a new prompt",
+    "promptText": "Add a new prompt",
+    "image": "public/images/f7e973e3-9830-4c2b-b276-27b8be3acaf1.avif",
+    "festival": "Diwali",
+    "tool": "",
+    "author": "PromptHussle Studio",
+    "createdAt": "2026-12-03",
+    "views": 0,
+    "copies": 0
+  },
+  {
     "id": "diwali-golden-hour",
     "title": "Golden Hour Diwali",
     "description": "A warm, cinematic portrait lit by the glow of Diwali diyas.",

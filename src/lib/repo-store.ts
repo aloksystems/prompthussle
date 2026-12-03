@@ -60,12 +60,30 @@ export async function persistTools(tools: string[]) {
   await writeRepoFile(TOOLS_PATH, jsonFile(tools), "Update AI tools");
 }
 
+const EXTENSION_BY_MIME: Record<string, string> = {
+  "image/jpeg": "jpg",
+  "image/png": "png",
+  "image/webp": "webp",
+  "image/avif": "avif",
+  "image/gif": "gif",
+};
+
 export async function uploadPromptImage(file: File): Promise<{ path: string; url: string }> {
   const buffer = Buffer.from(await file.arrayBuffer());
-  const sharp = (await import("sharp")).default;
-  const avif = await sharp(buffer, { animated: false }).rotate().resize(1200, 1500, { fit: "inside", withoutEnlargement: true }).avif({ quality: 70 }).toBuffer();
   const id = crypto.randomUUID();
-  const path = `public/images/${id}.avif`;
-  await writeRepoFile(path, avif, `Add image ${id}.avif`);
+  let bytes = buffer;
+  let extension = "avif";
+
+  try {
+    const sharp = (await import("sharp")).default;
+    bytes = await sharp(buffer, { animated: false }).rotate().resize(1200, 1500, { fit: "inside", withoutEnlargement: true }).avif({ quality: 70 }).toBuffer();
+  } catch {
+    // sharp native binding unavailable (e.g. serverless deploy issue): keep original bytes as a safe fallback
+    extension = EXTENSION_BY_MIME[file.type] ?? "jpg";
+    bytes = buffer;
+  }
+
+  const path = `public/images/${id}.${extension}`;
+  await writeRepoFile(path, bytes, `Add image ${id}.${extension}`);
   return { path, url: resolveImageUrl(path) };
 }

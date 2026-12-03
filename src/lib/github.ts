@@ -29,7 +29,7 @@ export function resolveImageUrl(src: string) {
   if (/^https?:\/\//i.test(src)) return src;
   const base = getCdnBase();
   if (!base) return src;
-  const clean = src.replace(/^\/?(public\/)?/, "");
+  const clean = src.replace(/^\/+/, "");
   return `${base}/${clean}`;
 }
 

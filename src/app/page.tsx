@@ -1,103 +1,57 @@
-import Image from "next/image";
+import { Suspense } from "react";
+import { ArrowDown, ArrowRight, Link2, Sparkles } from "lucide-react";
+import { PromptLibrary } from "@/components/prompt-library";
+import { SiteHeader } from "@/components/site-header";
+import { getPublicFilters, getPublicPrompts } from "@/lib/prompts-data";
+import Link from "next/link";
 
-export default function Home() {
+export const revalidate = 300;
+
+export default async function Home() {
+  const [prompts, filters] = await Promise.all([getPublicPrompts(), getPublicFilters()]);
   return (
-    <div className="font-sans grid grid-rows-[20px_1fr_20px] items-center justify-items-center min-h-screen p-8 pb-20 gap-16 sm:p-20">
-      <main className="flex flex-col gap-[32px] row-start-2 items-center sm:items-start">
-        <Image
-          className="dark:invert"
-          src="/next.svg"
-          alt="Next.js logo"
-          width={180}
-          height={38}
-          priority
-        />
-        <ol className="font-mono list-inside list-decimal text-sm/6 text-center sm:text-left">
-          <li className="mb-2 tracking-[-.01em]">
-            Get started by editing{" "}
-            <code className="bg-black/[.05] dark:bg-white/[.06] font-mono font-semibold px-1 py-0.5 rounded">
-              src/app/page.tsx
-            </code>
-            .
-          </li>
-          <li className="tracking-[-.01em]">
-            Save and see your changes instantly.
-          </li>
-        </ol>
+    <>
+      <SiteHeader />
+      <main>
+        <section className="hero">
+          <div className="hero-sparkle sparkle-one">✳</div>
+          <div className="hero-sparkle sparkle-two">✳</div>
+          <p className="eyebrow hero-eyebrow"><span className="eyebrow-line" /> A LITTLE MORE MAGIC, A LOT LESS PROMPTING</p>
+          <h1>Festival AI photos,<br />ready <em>in one tap.</em></h1>
+          <p className="hero-subtitle">A thoughtfully curated library of festival-ready AI prompts.<br className="desktop-break" /> Find your spark, copy a prompt, make something wonderful.</p>
+          <form action="#library" className="hero-search" role="search">
+            <label className="search-field">
+              <Link2 aria-hidden size={18} />
+              <input aria-label="Search the prompt library" name="q" placeholder="Try “Diwali portrait” or “Holi colours”" />
+              <kbd>↵</kbd>
+            </label>
+            <button className="button-primary" type="submit">Explore prompts <ArrowRight size={16} /></button>
+          </form>
+          <div className="hero-footnote"><Sparkles size={14} /> 8 creative sparks to get you started <span>·</span> New ideas added every week</div>
+          <a aria-label="Scroll to prompt library" className="scroll-cue" href="#library"><ArrowDown size={16} /></a>
+        </section>
 
-        <div className="flex gap-4 items-center flex-col sm:flex-row">
-          <a
-            className="rounded-full border border-solid border-transparent transition-colors flex items-center justify-center bg-foreground text-background gap-2 hover:bg-[#383838] dark:hover:bg-[#ccc] font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 sm:w-auto"
-            href="https://vercel.com/new?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            <Image
-              className="dark:invert"
-              src="/vercel.svg"
-              alt="Vercel logomark"
-              width={20}
-              height={20}
-            />
-            Deploy now
-          </a>
-          <a
-            className="rounded-full border border-solid border-black/[.08] dark:border-white/[.145] transition-colors flex items-center justify-center hover:bg-[#f2f2f2] dark:hover:bg-[#1a1a1a] hover:border-transparent font-medium text-sm sm:text-base h-10 sm:h-12 px-4 sm:px-5 w-full sm:w-auto md:w-[158px]"
-            href="https://nextjs.org/docs?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-            target="_blank"
-            rel="noopener noreferrer"
-          >
-            Read our docs
-          </a>
-        </div>
+        <Suspense fallback={<div className="library-loading">Gathering a little inspiration…</div>}>
+          <PromptLibrary festivals={filters.festivals} prompts={prompts} tools={filters.tools} />
+        </Suspense>
+
+        <section className="how-section" id="how-it-works">
+          <div className="how-intro">
+            <p className="eyebrow"><span className="eyebrow-line" /> YOUR CREATIVE SHORTCUT</p>
+            <h2>From <em>“what if”</em><br />to “that’s the one.”</h2>
+          </div>
+          <div className="how-steps">
+            <div className="how-step"><span className="step-number">01</span><h3>Find your feeling</h3><p>Browse by festival, tool or the idea you can’t quite put into words.</p></div>
+            <div className="how-step"><span className="step-number">02</span><h3>Take the prompt</h3><p>Copy a starting point that’s already been thought through for you.</p></div>
+            <div className="how-step"><span className="step-number">03</span><h3>Make it yours</h3><p>Open your favourite AI tool, add your own twist, and see what happens.</p></div>
+          </div>
+        </section>
       </main>
-      <footer className="row-start-3 flex gap-[24px] flex-wrap items-center justify-center">
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org/learn?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/file.svg"
-            alt="File icon"
-            width={16}
-            height={16}
-          />
-          Learn
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://vercel.com/templates?framework=next.js&utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/window.svg"
-            alt="Window icon"
-            width={16}
-            height={16}
-          />
-          Examples
-        </a>
-        <a
-          className="flex items-center gap-2 hover:underline hover:underline-offset-4"
-          href="https://nextjs.org?utm_source=create-next-app&utm_medium=appdir-template-tw&utm_campaign=create-next-app"
-          target="_blank"
-          rel="noopener noreferrer"
-        >
-          <Image
-            aria-hidden
-            src="/globe.svg"
-            alt="Globe icon"
-            width={16}
-            height={16}
-          />
-          Go to nextjs.org →
-        </a>
+      <footer className="site-footer">
+        <Link aria-label="PromptHussle home" className="brand footer-brand" href="/"><span className="brand-mark"><Sparkles size={15} /></span><span>prompt<span className="brand-heavy">hussle</span></span></Link>
+        <p>A little spark for the things you make.</p>
+        <span className="copyright">© 2026 PromptHussle</span>
       </footer>
-    </div>
+    </>
   );
 }

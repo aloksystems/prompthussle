@@ -65,19 +65,6 @@
     "copies": 289
   },
   {
-    "id": "diwali-lantern-light",
-    "title": "Lantern Light",
-    "description": "A simple still life with all the warmth of the season.",
-    "promptText": "Art-directed still life of handmade clay diyas and marigold flowers on a dark wooden table, one flame glowing at blue hour, delicate rangoli details, warm amber against deep plum shadows, tactile textures, refined Indian festive editorial, no text, 50mm lens",
-    "image": "https://images.unsplash.com/photo-1464366400600-7168b8af9bc3",
-    "festival": "Diwali",
-    "tool": "Stable Diffusion",
-    "author": "Aarav Mehta",
-    "createdAt": "2025-09-20",
-    "views": 980,
-    "copies": 246
-  },
-  {
     "id": "navratri-mirrorwork",
     "title": "Mirrorwork in Motion",
     "description": "A close crop on the craft, colour and energy of Navratri.",
